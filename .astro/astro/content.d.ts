@@ -340,6 +340,27 @@ declare module 'astro:content' {
   collection: "blog";
   data: InferEntrySchema<"blog">
 } & { render(): Render[".md"] };
+"16-microboa-vorstellung/index.md": {
+	id: "16-microboa-vorstellung/index.md";
+  slug: "16-microboa-vorstellung";
+  body: string;
+  collection: "blog";
+  data: InferEntrySchema<"blog">
+} & { render(): Render[".md"] };
+"17-microllm-vorstellung/index.md": {
+	id: "17-microllm-vorstellung/index.md";
+  slug: "17-microllm-vorstellung";
+  body: string;
+  collection: "blog";
+  data: InferEntrySchema<"blog">
+} & { render(): Render[".md"] };
+"18-microetrans-vorstellung/index.md": {
+	id: "18-microetrans-vorstellung/index.md";
+  slug: "18-microetrans-vorstellung";
+  body: string;
+  collection: "blog";
+  data: InferEntrySchema<"blog">
+} & { render(): Render[".md"] };
 };
 "legal": {
 "ACTIVITIES.md": {

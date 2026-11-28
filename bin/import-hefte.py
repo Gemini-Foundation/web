@@ -15,6 +15,7 @@ REPOSITORIES = WEB_DIR.parents[1]
 BOOKLETS = {
     "microboa.html": REPOSITORIES / "microboa" / "flyer" / "microboa-flyer.html",
     "microllm.html": REPOSITORIES / "microllm" / "flyer" / "microllm-flyer.html",
+    "microetrans.html": REPOSITORIES / "microetrans" / "flyer" / "microetrans-flyer.html",
 }
 FONT_QUERY = ("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600"
               "&family=IBM+Plex+Serif:wght@400;500;700&display=swap")

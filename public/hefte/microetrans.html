@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microEtrans – Abholen, bestätigen, abgeben zwischen Fachverfahren und Finanzdiensten</title>
+<link href="/css/hefte-fonts.css" rel="stylesheet">
+<style>
+  :root {
+    --ink: #001F3F;
+    --text: #1A1A1A;
+    --paper: #FFFFFF;
+    --boa: #001F3F;
+    --call: #D4AF37;
+    --desk: #E7EAEE;
+    --rule: #C3C9D2;
+    --quiet: #4A5568;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--desk); }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    font-size: 10.6pt;
+    line-height: 1.38;
+  }
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    max-width: 100%;
+    margin: 8mm auto;
+    padding: 14mm 18mm 11mm;
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  h1 { margin: 0; font-size: 29pt; font-weight: 700; line-height: 1.16; color: var(--ink); }
+  h1 span { display: block; white-space: nowrap; }
+  h1 .turn { color: var(--call); }
+  h2, h3 { color: var(--ink); }
+  svg text { font-family: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }
+  h2 { margin: 0 0 2.5mm; font-size: 17pt; font-weight: 700; line-height: 1.15; }
+  h3 { margin: 0 0 1mm; font-size: 12pt; font-weight: 700; line-height: 1.2; }
+  p { margin: 0; }
+  p + p { margin-top: 2.5mm; }
+  .text { max-width: 74ch; }
+  .block { margin-top: 6.5mm; }
+  .pagemark {
+    margin-top: auto;
+    padding-top: 3mm;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+    font-size: 9pt;
+    color: var(--quiet);
+  }
+  .pagemark span:last-child { flex: none; }
+
+  .cover { justify-content: space-between; }
+  .cover .name { font-size: 18pt; font-weight: 700; color: var(--ink); }
+  .cover .claim { margin-top: 7mm; font-size: 15pt; font-weight: 500; color: var(--quiet); }
+  .cover svg { display: block; width: 100%; height: auto; margin-top: 16mm; font-family: inherit; }
+  .cover .origin { font-size: 11pt; color: var(--quiet); }
+
+  .ways { margin-top: 5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+  .way { padding-top: 2mm; border-top: 3px solid var(--rule); }
+  .way.chosen { border-top-color: var(--call); }
+  .conditions { margin: 4mm 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+  .conditions li { padding-left: 3mm; border-left: 3px solid var(--call); }
+  .conditions strong { display: block; font-size: 12pt; color: var(--ink); }
+  ul.plain { margin: 3mm 0 0; padding-left: 1.15em; }
+  ul.plain li { margin-bottom: 1.5mm; }
+  ul.plain.tight { margin-top: 0; }
+  .limits { margin-top: 6.5mm; padding: 3mm 5mm; border: 1px solid var(--rule); }
+  .limits ul.plain { margin-top: 1mm; }
+
+  .roomy { font-size: 12.6pt; line-height: 1.42; }
+  .roomy h2 { font-size: 21pt; margin-bottom: 4mm; }
+  .roomy h3, .roomy .conditions strong { font-size: 14pt; }
+  .roomy .block { margin-top: 11mm; }
+  .roomy .ways, .roomy .conditions { margin-top: 7mm; }
+  .roomy .limits { margin-top: 11mm; padding: 5mm 6mm; }
+  .airy { font-size: 11.6pt; line-height: 1.4; }
+  .airy h2 { font-size: 20pt; margin-bottom: 3.5mm; }
+  .airy figure { margin-top: 7mm; }
+  .airy .block { margin-top: 8mm; }
+
+  figure { margin: 4mm 0 0; }
+  figure svg { display: block; width: 100%; height: auto; font-family: inherit; }
+  .legend {
+    list-style: none;
+    margin: 2mm 0 0;
+    padding: 3mm 0 0;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2mm 7mm;
+    font-size: 9.8pt;
+  }
+  .legend li { display: flex; align-items: center; gap: 2mm; }
+  .swatch { width: 5mm; height: 3.4mm; border: 1px solid; flex: none; }
+  .scale { margin-top: 2mm; font-size: 9.2pt; color: var(--quiet); }
+  .steps { margin: 3.5mm 0 0; padding: 0; list-style-position: inside; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 7mm; }
+  .steps li::marker, .checks li::marker { font-weight: 700; color: var(--ink); }
+  .pair { margin-top: 3mm; display: grid; grid-template-columns: 1.15fr 1fr; gap: 10mm; }
+  .checks { margin: 0; padding-left: 1.3em; }
+  .checks.block { margin-top: 6.5mm; max-width: 78ch; }
+  .checks li { margin-bottom: 0.8mm; }
+  h3.follow { margin-top: 2.2mm; }
+
+  .special { font-size: 9.6pt; line-height: 1.33; }
+  .special h2 { margin-bottom: 1.5mm; }
+  .special h3 { font-size: 11.5pt; }
+  .special figure { margin-top: 1.5mm; }
+  .special .block { margin-top: 3.2mm; }
+  .special .caption { margin-top: 1.5mm; }
+  .special .legend { font-size: 9pt; gap: 1.5mm 5mm; border-top: 0; padding-top: 0; margin-top: 1.5mm; }
+  .cases { margin-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .cases > div { padding-top: 1.5mm; border-top: 3px solid var(--rule); }
+
+  @media (max-width: 760px) {
+    .sheet { margin: 0 0 4mm; padding: 18px; height: auto; min-height: 0; }
+    h1 { font-size: 20pt; }
+    h1 span { white-space: normal; }
+    h2 { font-size: 16pt; }
+    .ways, .conditions, .steps, .pair, .cases { grid-template-columns: 1fr; gap: 5mm; }
+    figure { overflow-x: auto; }
+    figure svg { min-width: 640px; }
+    .cover svg { margin-top: 8mm; }
+    .pagemark { margin-top: 8mm; flex-direction: column; gap: 1mm; }
+  }
+  @page { size: A4; margin: 0; }
+  @media print {
+    html { background: none; }
+    .sheet { margin: 0; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<section class="sheet cover">
+  <p class="name">microEtrans</p>
+  <div>
+    <h1><span>Abholen. Bestätigen. Abgeben.</span><span class="turn">Und wissen, was angekommen ist.</span></h1>
+    <p class="claim">Eine Schnittstelle zwischen Fachverfahren und den Diensten, die für sie mit Bank und Steuerverwaltung sprechen</p>
+    <svg viewBox="0 0 590 118" role="img" aria-label="Frage, Antwort, Bestätigung zwischen Fachverfahren und Lieferdienst"><rect x="0" y="8" width="150" height="34" fill="#4F6B8A"/><text x="75" y="30" text-anchor="middle" font-size="14" fill="#FFFFFF">Fachverfahren</text><rect x="440" y="8" width="150" height="34" fill="#D4AF37"/><text x="515" y="30" text-anchor="middle" font-size="14" fill="#001F3F">Lieferdienst</text><line x1="156" y1="18" x2="426" y2="18" stroke="#001F3F" stroke-width="1.6"/><polygon points="434,18 426,14 426,22" fill="#001F3F"/><text x="295.0" y="12" text-anchor="middle" font-size="11.5" fill="#001F3F">Was liegt bereit?</text><line x1="434" y1="34" x2="164" y2="34" stroke="#001F3F" stroke-width="1.6"/><polygon points="156,34 164,30 164,38" fill="#001F3F"/><text x="295.0" y="49" text-anchor="middle" font-size="11.5" fill="#001F3F">drei Dateien, mit Prüfsumme</text><line x1="156" y1="78" x2="426" y2="78" stroke="#001F3F" stroke-width="1.6"/><polygon points="434,78 426,74 426,82" fill="#001F3F"/><text x="295.0" y="72" text-anchor="middle" font-size="11.5" fill="#001F3F">eingelesen</text><text x="295" y="110" text-anchor="middle" font-size="13" fill="#4A5568">Erst jetzt gilt die Datei als übergeben.</text></svg>
+  </div>
+  <p class="origin">Ein Entwurf der Gemini Foundation, Leipzig,<br>mit einer ersten Umsetzung.</p>
+</section>
+
+<!-- Seite 2: Die Frage -->
+<section class="sheet roomy">
+  <h2>Woher weiß ein Fachverfahren, dass seine Datei angekommen ist?</h2>
+  <p class="text">Fachverfahren tauschen Dateien bis heute über Ordner aus. Das Finanzverfahren schreibt eine
+  Zahlungsdatei in ein Verzeichnis, ein anderes Programm sieht irgendwann nach und bringt sie zur Bank. In der
+  Gegenrichtung legt jemand Kontoauszüge ab, und das Finanzverfahren liest sie beim nächsten Lauf ein.</p>
+  <p class="text">Das funktioniert, solange nichts schiefgeht. Der Ordner selbst sagt nichts.</p>
+  <ul class="conditions">
+    <li><strong>Der Takt</strong>Niemand wird angestoßen. Eine Datei liegt, bis der nächste Lauf kommt. Eilige
+    Zahlungen und der Blick aufs Konto warten mit.</li>
+    <li><strong>Kein Ergebnis</strong>Wer ablegt, erfährt nicht, ob die Datei eingelesen, abgelehnt oder übersehen
+    wurde. Fehler fallen auf, wenn jemand etwas vermisst.</li>
+    <li><strong>Kein Test</strong>Ob eine Zahlungsdatei wirklich zur Bank geht, entscheidet, wer in den Ordner
+    schreiben darf. Testdaten und echte Daten trennt nur die Sorgfalt.</li>
+  </ul>
+  <div class="block text">
+    <h3>Was dazwischen fehlt</h3>
+    <p>Ein Gespräch. Das Fachverfahren fragt, bekommt eine Antwort und sagt, was es mit der Datei gemacht hat. Mehr
+    braucht es nicht: vier Aufrufe für den Eingang, einer für den Ausgang, dazu ein Zustand, den man abfragen kann.</p>
+  </div>
+  <div class="pagemark"><span>microEtrans · Die Frage</span><span>2</span></div>
+</section>
+
+<!-- Seite 3: Das Konzept -->
+<section class="sheet roomy">
+  <h2>Das Konzept</h2>
+  <p class="text">Zwischen Fachverfahren und Außenwelt steht ein <strong>Lieferdienst</strong>. Er hält die Schlüssel
+  und spricht das Protokoll der Gegenstelle, bei einer Bank zum Beispiel EBICS. Das Fachverfahren spricht mit ihm
+  microEtrans und kennt weder das Bankprotokoll noch die Zertifikate.</p>
+  <figure><svg viewBox="0 0 690 120" role="img" aria-label="Drei Rollen: Fachverfahren, Lieferdienst, Gegenstelle"><rect x="0" y="20" width="170" height="86" fill="#DCE4EC" stroke="#4F6B8A" stroke-width="1"/>
+<text x="85.0" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#001F3F">Fachverfahren</text>
+<text x="85.0" y="58" text-anchor="middle" font-size="11" fill="#001F3F">holt ab, verarbeitet,</text>
+<text x="85.0" y="72" text-anchor="middle" font-size="11" fill="#001F3F">meldet das Ergebnis,</text>
+<text x="85.0" y="86" text-anchor="middle" font-size="11" fill="#001F3F">gibt ab</text><rect x="260" y="20" width="170" height="86" fill="#F6ECC9" stroke="#D4AF37" stroke-width="1"/>
+<text x="345.0" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#001F3F">Lieferdienst</text>
+<text x="345.0" y="58" text-anchor="middle" font-size="11" fill="#001F3F">hält die Schlüssel,</text>
+<text x="345.0" y="72" text-anchor="middle" font-size="11" fill="#001F3F">spricht das Protokoll</text>
+<text x="345.0" y="86" text-anchor="middle" font-size="11" fill="#001F3F">der Gegenstelle</text><rect x="520" y="20" width="170" height="86" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+<text x="605.0" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#001F3F">Gegenstelle</text>
+<text x="605.0" y="58" text-anchor="middle" font-size="11" fill="#001F3F">Bank,</text>
+<text x="605.0" y="72" text-anchor="middle" font-size="11" fill="#001F3F">Steuerverwaltung</text><line x1="174" y1="50" x2="248" y2="50" stroke="#001F3F" stroke-width="1.6"/><polygon points="256,50 248,46 248,54" fill="#001F3F"/><text x="215.0" y="44" text-anchor="middle" font-size="11.5" fill="#001F3F">microEtrans</text><line x1="256" y1="80" x2="182" y2="80" stroke="#001F3F" stroke-width="1.6"/><polygon points="174,80 182,76 182,84" fill="#001F3F"/><text x="215.0" y="95" text-anchor="middle" font-size="11.5" fill="#001F3F">Antwort</text><line x1="434" y1="64" x2="508" y2="64" stroke="#4A5568" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="516,64 508,60 508,68" fill="#4A5568"/><text x="475.0" y="58" text-anchor="middle" font-size="11.5" fill="#001F3F">Fachprotokoll</text></svg></figure>
+  <ul class="conditions">
+    <li><strong>Das Fachverfahren fragt</strong>Der Lieferdienst ruft es nie auf. Was sofort geschehen soll, stößt
+    das Fachverfahren selbst an.</li>
+    <li><strong>Jeder Schritt hat ein Ergebnis</strong>Eine Datei gilt erst als übergeben, wenn das Fachverfahren es
+    bestätigt hat, mit dem Ergebnis für genau diese Datei.</li>
+    <li><strong>Nichts verloren, nichts doppelt</strong>Was nicht bestätigt ist, wird wieder angeboten. Was bestätigt
+    ist, nie mehr.</li>
+  </ul>
+  <div class="block text">
+    <h3>Was daraus folgt</h3>
+    <ul class="plain tight">
+      <li>Die Schlüssel zur Bank liegen an einer Stelle und nicht im Fachverfahren.</li>
+      <li>Ein Dashboard kann lesen, was noch nicht angekommen und was noch nicht hinausgegangen ist, ohne eine Datei
+      zu öffnen.</li>
+      <li>Derselbe Ablauf trägt für jede Sorte von Dateien: Kontoauszüge, Zahlungen, Bescheide.</li>
+    </ul>
+  </div>
+  <div class="pagemark"><span>microEtrans · Das Konzept</span><span>3</span></div>
+</section>
+
+<!-- Seite 4: Der Eingang -->
+<section class="sheet airy">
+  <h2>Der Eingang: abrufen, holen, bestätigen</h2>
+  <p class="text">Das Fachverfahren stößt den Abruf an und wartet nicht auf einen Takt. Der Lieferdienst fragt bei der
+  Gegenstelle nach und sichert, was er bekommt. Danach holt das Fachverfahren Datei für Datei.</p>
+  <figure><svg viewBox="0 0 690 440" role="img" aria-label="Ablauf des Eingangs"><rect x="10" y="0" width="160" height="28" fill="#DCE4EC" stroke="#4F6B8A"/><text x="90" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Fachverfahren</text><rect x="265" y="0" width="160" height="28" fill="#F6ECC9" stroke="#D4AF37"/><text x="345" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Lieferdienst</text><rect x="520" y="0" width="160" height="28" fill="#E5E7EB" stroke="#9CA3AF"/><text x="600" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Gegenstelle</text><line x1="90" y1="28" x2="90" y2="440" stroke="#C3C9D2" stroke-width="1"/><line x1="345" y1="28" x2="345" y2="440" stroke="#C3C9D2" stroke-width="1"/><line x1="600" y1="28" x2="600" y2="440" stroke="#C3C9D2" stroke-width="1"/><line x1="90" y1="56" x2="337" y2="56" stroke="#001F3F" stroke-width="1.6"/><polygon points="345,56 337,52 337,60" fill="#001F3F"/><text x="217.5" y="50" text-anchor="middle" font-size="11.5" fill="#001F3F">POST /kanal/kontoauszug/abruf</text><line x1="345" y1="94" x2="592" y2="94" stroke="#4A5568" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="600,94 592,90 592,98" fill="#4A5568"/><text x="472.5" y="88" text-anchor="middle" font-size="11.5" fill="#001F3F">abholen</text><text x="472.5" y="108" text-anchor="middle" font-size="10" fill="#4A5568">im Protokoll der Gegenstelle</text><line x1="600" y1="132" x2="353" y2="132" stroke="#4A5568" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="345,132 353,128 353,136" fill="#4A5568"/><text x="472.5" y="126" text-anchor="middle" font-size="11.5" fill="#001F3F">Daten</text><line x1="345" y1="170" x2="98" y2="170" stroke="#001F3F" stroke-width="1.6"/><polygon points="90,170 98,166 98,174" fill="#001F3F"/><text x="217.5" y="164" text-anchor="middle" font-size="11.5" fill="#001F3F">neu: 1, wartend: 1</text><line x1="90" y1="208" x2="337" y2="208" stroke="#001F3F" stroke-width="1.6"/><polygon points="345,208 337,204 337,212" fill="#001F3F"/><text x="217.5" y="202" text-anchor="middle" font-size="11.5" fill="#001F3F">GET …/dateien</text><line x1="345" y1="246" x2="98" y2="246" stroke="#001F3F" stroke-width="1.6"/><polygon points="90,246 98,242 98,250" fill="#001F3F"/><text x="217.5" y="240" text-anchor="middle" font-size="11.5" fill="#001F3F">Liste: id, name, bytes, sha256</text><line x1="90" y1="284" x2="337" y2="284" stroke="#001F3F" stroke-width="1.6"/><polygon points="345,284 337,280 337,288" fill="#001F3F"/><text x="217.5" y="278" text-anchor="middle" font-size="11.5" fill="#001F3F">GET …/dateien/{id}</text><line x1="345" y1="322" x2="98" y2="322" stroke="#001F3F" stroke-width="1.6"/><polygon points="90,322 98,318 98,326" fill="#001F3F"/><text x="217.5" y="316" text-anchor="middle" font-size="11.5" fill="#001F3F">die Datei</text><rect x="4" y="345" width="172" height="22" fill="#FFFFFF" stroke="#C3C9D2"/><text x="90" y="360" text-anchor="middle" font-size="11.5" fill="#001F3F">Prüfsumme prüfen, verarbeiten</text><line x1="90" y1="398" x2="337" y2="398" stroke="#001F3F" stroke-width="1.6"/><polygon points="345,398 337,394 337,402" fill="#001F3F"/><text x="217.5" y="392" text-anchor="middle" font-size="11.5" fill="#001F3F">POST …/quittung  eingelesen</text><text x="217.5" y="412" text-anchor="middle" font-size="10" fill="#4A5568">oder: fehler, mit Meldung</text></svg></figure>
+  <ol class="checks block">
+    <li><strong>Prüfsumme vor dem Ablegen.</strong> Stimmt sie nicht, wird nichts abgelegt.</li>
+    <li><strong>Das Ergebnis je Datei.</strong> Ein Sammelergebnis über mehrere Dateien genügt nicht.</li>
+    <li><strong>Erst bestätigen, dann aufräumen.</strong> Bricht das Fachverfahren vorher ab, bekommt es die Datei
+    wieder und erkennt, dass es sie schon verarbeitet hat.</li>
+    <li><strong>Ein Fehler ist auch eine Antwort.</strong> Die Datei bleibt in der Liste, der Lieferdienst zählt die
+    Fehlversuche und zeigt sie in seinem Zustand.</li>
+  </ol>
+  <div class="pagemark"><span>microEtrans · Der Eingang</span><span>4</span></div>
+</section>
+
+<!-- Seite 5: Ausgang und Testbetrieb -->
+<section class="sheet airy">
+  <h2>Der Ausgang und der Testbetrieb</h2>
+  <p class="text">Das Fachverfahren gibt eine Datei ab und bekommt sofort eine von drei Antworten. Der Lieferdienst
+  prüft, bevor er einreicht, und nimmt nur an, was zu ihm gehört: Bei Zahlungen muss das Auftraggeberkonto eines
+  seiner eigenen sein.</p>
+  <figure><svg viewBox="0 0 690 250" role="img" aria-label="Ablauf des Ausgangs"><rect x="10" y="0" width="160" height="28" fill="#DCE4EC" stroke="#4F6B8A"/><text x="90" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Fachverfahren</text><rect x="265" y="0" width="160" height="28" fill="#F6ECC9" stroke="#D4AF37"/><text x="345" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Lieferdienst</text><rect x="520" y="0" width="160" height="28" fill="#E5E7EB" stroke="#9CA3AF"/><text x="600" y="19" text-anchor="middle" font-size="13" font-weight="600" fill="#001F3F">Gegenstelle</text><line x1="90" y1="28" x2="90" y2="250" stroke="#C3C9D2" stroke-width="1"/><line x1="345" y1="28" x2="345" y2="250" stroke="#C3C9D2" stroke-width="1"/><line x1="600" y1="28" x2="600" y2="250" stroke="#C3C9D2" stroke-width="1"/><line x1="90" y1="56" x2="337" y2="56" stroke="#001F3F" stroke-width="1.6"/><polygon points="345,56 337,52 337,60" fill="#001F3F"/><text x="217.5" y="50" text-anchor="middle" font-size="11.5" fill="#001F3F">POST /kanal/zahlung/auftraege</text><text x="217.5" y="70" text-anchor="middle" font-size="10" fill="#4A5568">die Datei im Rumpf</text><rect x="227" y="79" width="236" height="22" fill="#FFFFFF" stroke="#C3C9D2"/><text x="345" y="94" text-anchor="middle" font-size="11.5" fill="#001F3F">prüfen: Aufbau, Summen, eigenes Konto</text><line x1="345" y1="132" x2="592" y2="132" stroke="#4A5568" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="600,132 592,128 592,136" fill="#4A5568"/><text x="472.5" y="126" text-anchor="middle" font-size="11.5" fill="#001F3F">einreichen</text><text x="472.5" y="146" text-anchor="middle" font-size="10" fill="#4A5568">nur ohne Testbetrieb</text><line x1="600" y1="170" x2="353" y2="170" stroke="#4A5568" stroke-width="1.6" stroke-dasharray="5 4"/><polygon points="345,170 353,166 353,174" fill="#4A5568"/><text x="472.5" y="164" text-anchor="middle" font-size="11.5" fill="#001F3F">Auftragsnummer</text><line x1="345" y1="208" x2="98" y2="208" stroke="#001F3F" stroke-width="1.6"/><polygon points="90,208 98,204 98,212" fill="#001F3F"/><text x="217.5" y="202" text-anchor="middle" font-size="11.5" fill="#001F3F">gesendet · geprüft · abgelehnt</text><text x="217.5" y="222" text-anchor="middle" font-size="10" fill="#4A5568">mit Posten, Summe, Grund</text></svg></figure>
+  <div class="cases">
+    <div>
+      <h3>Test ist ein Zustand, keine Angabe</h3>
+      <p>Der Lieferdienst hat ein Testflag, und er startet damit. Im Test fragt er beim Abruf wirklich bei der
+      Gegenstelle nach, hält die echten Dateien aber zurück und liefert eine leere Testdatei. Zahlungen prüft er und
+      sendet sie nicht.</p>
+    </div>
+    <div>
+      <h3>Verriegelt</h3>
+      <p>Solange das Fachverfahren auf Testdaten arbeitet, verriegelt der Betreiber das Flag in der Konfiguration
+      des Lieferdienstes. Dann lässt es sich über die Schnittstelle nicht entfernen. Aus Testdaten wird kein echter
+      Vorgang, auch nicht durch einen Bedienfehler.</p>
+    </div>
+  </div>
+  <div class="limits text">
+    <h3>Der Zustand</h3>
+    <ul class="plain">
+      <li>Eingang: was wartet, was mit Fehler bestätigt ist, was im Test zurückgehalten wird.</li>
+      <li>Ausgang: was nur geprüft oder abgelehnt wurde, mit Anzahl, Posten und Summe, und was gesendet ist.</li>
+      <li>Ob der Zugang zur Gegenstelle frei ist. Nach einem Fehler hält der Lieferdienst an, bis ein Mensch ihn
+      wieder freigibt.</li>
+    </ul>
+  </div>
+  <div class="pagemark"><span>microEtrans · Ausgang und Testbetrieb</span><span>5</span></div>
+</section>
+
+<!-- Seite 6: Rückseite -->
+<section class="sheet cover back roomy">
+  <p class="name">microEtrans</p>
+  <div>
+    <h2>Der Stand</h2>
+    <ul class="plain text">
+      <li>microEtrans ist ein Entwurf (0.1) mit einer ersten Umsetzung.</li>
+      <li>Es gibt einen Lieferdienst für Kontodaten und Zahlungen über EBICS und die Seite eines kommunalen
+      Finanzverfahrens.</li>
+      <li>Gelaufen ist der Eingang gegen eine Bank, vom Abruf bis zur Bestätigung, im Testbetrieb. Der Ausgang ist
+      nur im Testbetrieb gelaufen.</li>
+      <li>Wo eine Gegenstelle ein Programm mit eigener Schnittstelle mitbringt, wie ELSTER-Transfer der
+      Steuerverwaltung, spricht das Fachverfahren es direkt an und hält dieselben Grundsätze selbst ein.</li>
+      <li>Eine Prüfung durch Dritte und Erfahrung aus dem Echtbetrieb stehen aus.</li>
+    </ul>
+    <p class="block text">Dieses Heft zeigt das Grundprinzip. Alle Aufrufe, Felder und Regeln stehen in der
+    Spezifikation (SPEC.md). Sie steht unter der Apache License 2.0. microEtrans ist nicht ELSTER-Transfer und kein
+    Angebot der Steuerverwaltung.</p>
+  </div>
+  <p class="origin">Ein Entwurf der Gemini Foundation, Leipzig.<br>gemini-stiftung.de</p>
+</section>
+
+</body>
+</html>
