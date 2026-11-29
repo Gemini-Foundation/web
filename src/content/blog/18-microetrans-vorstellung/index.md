@@ -90,8 +90,4 @@ Seit Entwurf 0.2. Übergabepunkt ist ein Data Hub, ein WebDAV-Server mit einem S
 - Der Testbetrieb schützt vor Bedienfehlern. Vor einem Angreifer mit allen Rechten schützt erst die Verriegelung.
 - microEtrans ist nicht ELSTER-Transfer und kein Angebot der Steuerverwaltung.
 
-## Stand
-
-Entwurf 0.2. REST mit Lieferdienst ist für EBICS umgesetzt; der Eingang ist gegen eine Bank gelaufen, der Ausgang im Testbetrieb. Gegen eine Testinstanz von ELSTER-Transfer ist die Abholung gelaufen. WebDAV mit Data Hub ist beschrieben, noch nicht umgesetzt. Die Seite des Fachverfahrens ist für ein kommunales Finanzverfahren umgesetzt. Offen sind eine Prüfung durch Dritte und der Echtbetrieb.
-
 Die Spezifikation steht unter der Apache License 2.0.
