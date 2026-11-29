@@ -65,9 +65,9 @@ Solange ein Fachverfahren auf Testdaten arbeitet, verriegelt der Betreiber das F
 
 ## Zweites Protokoll: WebDAV
 
-Nicht jedes Gegenüber hat ein eigenes Protokoll. Ein Lohnverfahren im Haus legt seine Datei einfach ab, ein Mensch lädt eine Liste hoch. Für diese Fälle hat microEtrans seit Entwurf 0.2 ein zweites Austauschprotokoll: **WebDAV**. Übergabepunkt ist ein Ablage-Ordner auf einem WebDAV-Server, ohne Lieferdienst dazwischen.
+Nicht jedes Gegenüber hat ein eigenes Protokoll. Ein Lohnverfahren im Haus legt seine Datei einfach ab, ein Mensch lädt eine Liste hoch. Für diese Fälle hat microEtrans seit Entwurf 0.2 ein zweites Austauschprotokoll: **WebDAV**. Übergabepunkt ist ein **Data Hub**, ein WebDAV-Server mit einem Spool-Ordner je Kanal, ohne Lieferdienst dazwischen.
 
-Der Ordner bleibt, aber mit Regeln:
+Jeder Kanal ist ein Spool-Ordner auf dem Data Hub: Was darin liegt, wartet, und der Unterordner zeigt, was aus einer Datei geworden ist.
 
 - **Nur fertige Dateien.** Wer ablegt, lädt unter einem vorläufigen Namen hoch und benennt erst um, wenn die Datei vollständig ist.
 - **Bestätigen heißt verschieben.** Das Fachverfahren schiebt jede Datei nach `erledigt/` oder `fehler/` und legt eine Ergebnisdatei daneben: Ergebnis, Zeit, Nutzer, Prüfsumme, Meldung.
