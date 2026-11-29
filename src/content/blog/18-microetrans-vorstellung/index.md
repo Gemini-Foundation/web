@@ -16,7 +16,7 @@ tags:
 
 Die Gemini Foundation stellt **microEtrans** vor: eine Schnittstelle zwischen einem Fachverfahren und den Diensten, die für es mit der Außenwelt sprechen, mit der Bank und mit der Steuerverwaltung. microEtrans ist eine Spezifikation, kein Dienst.
 
-Zweck und Ablauf zeigt das Heft: [microEtrans in sechs Seiten](/hefte/microetrans.html).
+Zweck und Ablauf zeigt das Heft: [microEtrans in acht Seiten](/hefte/microetrans.html).
 
 ## Einordnung: Übergaben im Digitalen
 
@@ -63,6 +63,19 @@ Der Lieferdienst hat ein Testflag, und er startet damit. Im Test fragt er beim A
 
 Solange ein Fachverfahren auf Testdaten arbeitet, verriegelt der Betreiber das Flag in der Konfiguration des Lieferdienstes. Dann lässt es sich über die Schnittstelle nicht entfernen. Aus Testdaten wird kein echter Vorgang, auch nicht durch einen Bedienfehler.
 
+## Zweites Protokoll: WebDAV
+
+Nicht jedes Gegenüber hat ein eigenes Protokoll. Ein Lohnverfahren im Haus legt seine Datei einfach ab, ein Mensch lädt eine Liste hoch. Für diese Fälle hat microEtrans seit Entwurf 0.2 ein zweites Austauschprotokoll: **WebDAV**. Übergabepunkt ist ein Ablage-Ordner auf einem WebDAV-Server, ohne Lieferdienst dazwischen.
+
+Der Ordner bleibt, aber mit Regeln:
+
+- **Nur fertige Dateien.** Wer ablegt, lädt unter einem vorläufigen Namen hoch und benennt erst um, wenn die Datei vollständig ist.
+- **Bestätigen heißt verschieben.** Das Fachverfahren schiebt jede Datei nach `erledigt/` oder `fehler/` und legt eine Ergebnisdatei daneben: Ergebnis, Zeit, Nutzer, Prüfsumme, Meldung.
+- **Senden ohne Überschreiben.** In der Gegenrichtung legt das Fachverfahren dieselbe Datei nie zweimal ab, die andere Seite holt sie und verschiebt sie nach `abgeholt/`.
+- **Test ist eine Adresse.** Ohne Lieferdienst gibt es kein Testflag. Für den Test gibt es eigene Ordner, und der Nutzer eines Fachverfahrens auf Testdaten hat auf die echten keine Rechte.
+
+So gelten dieselben Grundsätze wie beim Lieferdienst, und der Zustand steht im Ordner selbst.
+
 ## Die Grenzen
 
 microEtrans benennt seine Grenzen ausdrücklich:
@@ -74,6 +87,6 @@ microEtrans benennt seine Grenzen ausdrücklich:
 
 ## Stand
 
-microEtrans ist ein Entwurf (0.1) mit einer ersten Umsetzung. Es gibt einen Lieferdienst für Kontodaten und Zahlungen über EBICS und die Seite eines kommunalen Finanzverfahrens. Gelaufen ist der Eingang gegen eine Bank, vom Abruf bis zur Bestätigung, im Testbetrieb. Der Ausgang ist bisher nur im Testbetrieb gelaufen. Eine Prüfung durch Dritte und Erfahrung aus dem Echtbetrieb stehen aus.
+microEtrans ist ein Entwurf (0.2) mit einer ersten Umsetzung. Es gibt einen Lieferdienst für Kontodaten und Zahlungen über EBICS und die Seite eines kommunalen Finanzverfahrens. Gelaufen ist der Eingang gegen eine Bank, vom Abruf bis zur Bestätigung, im Testbetrieb. Der Ausgang ist bisher nur im Testbetrieb gelaufen. Das Austauschprotokoll WebDAV ist beschrieben, aber noch nicht umgesetzt. Eine Prüfung durch Dritte und Erfahrung aus dem Echtbetrieb stehen aus.
 
 Die Spezifikation steht unter der Apache License 2.0.
