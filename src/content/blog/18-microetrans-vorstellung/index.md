@@ -1,6 +1,6 @@
 ---
 title: "microEtrans: Abholen. Bestätigen. Abgeben. Und wissen, was angekommen ist."
-summary: "Fachverfahren tauschen Dateien mit Bank und Steuerverwaltung bis heute über Ordner aus. Der Ordner sagt nicht, ob etwas angekommen ist. microEtrans ersetzt ihn durch ein Gespräch aus wenigen Aufrufen: abholen, bestätigen, abgeben, mit einem Ergebnis für jeden Schritt und einem Testbetrieb, der sich verriegeln lässt."
+summary: "microEtrans regelt den Dateiaustausch zwischen Fachverfahren und ihren Gegenstellen, ob Bank, Steuerverwaltung oder Programm im Haus: drei Anbindungen (REST mit Lieferdienst, eigene Schnittstelle, WebDAV mit Data Hub), ein Ergebnis je Datei, Test als Zustand."
 date: "2026-11-28"
 draft: false
 heftUrl: "/hefte/microetrans.html"
@@ -14,7 +14,7 @@ tags:
   - microEtrans
 ---
 
-Die Gemini Foundation stellt **microEtrans** vor: eine Schnittstelle zwischen einem Fachverfahren und den Diensten, die für es mit der Außenwelt sprechen, mit der Bank und mit der Steuerverwaltung. microEtrans ist eine Spezifikation, kein Dienst.
+Die Gemini Foundation stellt **microEtrans** vor: den Dateiaustausch zwischen einem Fachverfahren und seinen Gegenstellen, ob Bank, Steuerverwaltung oder ein Programm im Haus, mit einem Ergebnis für jede Datei. microEtrans ist eine Spezifikation, kein Dienst.
 
 Zweck und Ablauf zeigt das Heft: [microEtrans in acht Seiten](/hefte/microetrans.html).
 
@@ -26,67 +26,72 @@ Zwischen Programmen ist diese Selbstverständlichkeit oft verloren gegangen. Fac
 
 microEtrans bildet die Übergabe mit Quittung ab. Es ist das digitale Abbild des Empfangsscheins.
 
-## Die Frage
+## Das Problem
 
-Woher weiß ein Fachverfahren, dass seine Datei angekommen ist? Der Ordner zwischen zwei Programmen lässt drei Dinge offen.
+Ein Ordner zwischen zwei Programmen lässt drei Dinge offen:
 
-- **Der Takt.** Niemand wird angestoßen. Ein Kontoauszug liegt da, bis der nächste Lauf kommt. Eine eilige Zahlung wartet mit.
-- **Kein Ergebnis.** Wer ablegt, erfährt nicht, ob die Datei eingelesen, abgelehnt oder übersehen wurde. Fehler fallen auf, wenn jemand etwas vermisst.
-- **Kein Test.** Ob eine Zahlungsdatei wirklich zur Bank geht, entscheidet, wer in den Ordner schreiben darf. Testdaten und echte Daten trennt nur die Sorgfalt.
+- **Takt.** Eine Datei liegt, bis der nächste Lauf kommt.
+- **Kein Ergebnis.** Wer ablegt, erfährt nicht, ob eingelesen, abgelehnt oder übersehen.
+- **Kein Test.** Ob etwas echt hinausgeht, entscheidet allein das Schreibrecht.
 
-## Das Konzept
+## Die Begriffe
 
-Zwischen Fachverfahren und Außenwelt steht ein **Lieferdienst**. Er hält die Schlüssel und spricht das Protokoll der Gegenstelle, bei einer Bank zum Beispiel EBICS. Das Fachverfahren spricht mit ihm microEtrans und kennt weder das Bankprotokoll noch die Zertifikate.
+- **Fachverfahren**: verarbeitet die Dateien. Es fragt immer selbst, niemand ruft es auf.
+- **Gegenstelle**: liefert Dateien oder nimmt sie an. Bank, Steuerverwaltung, ein Programm im Haus.
+- **Kanal**: eine Sorte Dateien in einer Richtung, etwa Kontoauszug, Zahlung, Messbescheid, Lohn.
+- **Anbindung**: der Weg zur Gegenstelle. Es gibt drei, siehe unten.
+- **Ergebnis je Datei**: jede Übergabe endet mit einem festen Wort. Eingang: eingelesen oder fehler. Ausgang: gesendet, geprüft oder abgelehnt; beim Data Hub abgelegt und abgeholt.
+- **Prüfsumme**: kennzeichnet eine Datei. Daran erkennen beide Seiten, was schon übergeben ist.
+- **Testbetrieb**: ein Zustand der Anbindung, keine Angabe im Aufruf. Verriegelbar, solange das Fachverfahren auf Testdaten arbeitet.
+- **Zustand**: abfragbar ohne Dateiinhalte. Was wartet, was abgelehnt ist, was noch nicht draußen ist.
+- **Sofort-Start**: das Fachverfahren startet eine benannte, gespeicherte Aufgabe sofort statt im Takt. Parameter und Zugangsdaten gehen nicht durch den Aufruf.
 
-Drei Grundsätze tragen den Entwurf:
+## Drei Anbindungen, ein Vertrag
 
-- **Das Fachverfahren fragt, der Lieferdienst antwortet.** Was sofort geschehen soll, stößt das Fachverfahren selbst an.
-- **Jeder Schritt hat ein Ergebnis.** Eine Datei gilt erst als übergeben, wenn das Fachverfahren es bestätigt hat, mit dem Ergebnis für genau diese Datei.
-- **Nichts geht verloren, nichts doppelt.** Was nicht bestätigt ist, wird wieder angeboten. Was bestätigt ist, nie mehr.
+| Anbindung | wofür | Beispiel |
+|---|---|---|
+| REST mit Lieferdienst | Gegenstelle mit Fachprotokoll. Der Lieferdienst hält Zugangsdaten und Schlüssel und bietet microEtrans an. | Kontoauszüge und Zahlungen über EBICS |
+| Dienst mit eigener Schnittstelle | Die Gegenstelle bringt ein Programm mit HTTP-Schnittstelle mit. Das Fachverfahren spricht es direkt an und hält die Grundsätze selbst ein. | Bescheide über ELSTER-Transfer |
+| WebDAV mit Data Hub | Programme im Haus und Menschen ohne eigenes Protokoll. Je Kanal ein Spool-Ordner, der Unterordner ist das Ergebnis. | Lohndaten |
 
-## Die Aufrufe
+## Grundsätze
 
-Für den Eingang genügen vier Aufrufe:
+1. **Das Fachverfahren fragt.** Keine Anbindung ruft es auf.
+2. **Jeder Schritt hat ein Ergebnis**, für genau eine Datei.
+3. **Nichts verloren, nichts doppelt.** Unbestätigtes kommt wieder, Bestätigtes nie.
+4. **Zugangsdaten bleiben bei dem, der mit der Gegenstelle spricht.**
+5. **Test ist ein Zustand**, kein Parameter. Aus Testdaten wird kein echter Vorgang.
 
-1. „Frag jetzt bei der Gegenstelle nach.“ Der Lieferdienst holt ab und sichert, was er bekommt.
-2. „Was liegt für mich bereit?“ Die Antwort ist eine Liste mit Name, Größe und Prüfsumme.
-3. „Gib mir diese Datei.“
-4. „Ich habe sie eingelesen“ oder „abgelehnt, weil …“.
+## REST mit Lieferdienst
 
-Für den Ausgang einer: „Hier ist eine Datei für die Gegenstelle.“ Die Antwort ist eine von dreien: gesendet, nur geprüft oder abgelehnt, mit Grund. Der Lieferdienst prüft, bevor er einreicht, und nimmt nur an, was zu ihm gehört. Bei Zahlungen muss das Auftraggeberkonto eines seiner eigenen sein.
+Eingang, vier Aufrufe: Abruf anstoßen, Liste (Name, Größe, Prüfsumme), Datei, Ergebnis (`eingelesen` oder `fehler` mit Meldung). Der Lieferdienst sichert, was er von der Gegenstelle bekommt, bevor er antwortet.
 
-Dazu kommt ein Zustand, den man abfragen kann. Aus ihm liest ein Dashboard, was noch nicht im Fachverfahren angekommen und was noch nicht bei der Gegenstelle ist, ohne eine Datei zu öffnen.
+Ausgang, ein Aufruf: die Datei. Ergebnis `gesendet`, `geprueft` (Test) oder `abgelehnt` mit Grund. Der Lieferdienst prüft vor dem Einreichen und nimmt nur Dateien seines eigenen Absenders an, bei Zahlungen nur eigene Auftraggeberkonten.
 
-## Test ist ein Zustand, keine Angabe
+Test: ein Testflag im Lieferdienst, gesetzt ab dem Start. Der Abruf fragt echt nach, die echten Dateien hält er zurück und liefert eine fachlich leere Testdatei. Ausgang wird nur geprüft. Der Betreiber verriegelt das Flag, solange das Fachverfahren auf Testdaten arbeitet.
 
-Der Lieferdienst hat ein Testflag, und er startet damit. Im Test fragt er beim Abruf wirklich bei der Gegenstelle nach, als Verbindungstest. Die echten Dateien hält er aber zurück und liefert stattdessen eine fachlich leere Testdatei. Zahlungen prüft er und sendet sie nicht.
+## Dienst mit eigener Schnittstelle
 
-Solange ein Fachverfahren auf Testdaten arbeitet, verriegelt der Betreiber das Flag in der Konfiguration des Lieferdienstes. Dann lässt es sich über die Schnittstelle nicht entfernen. Aus Testdaten wird kein echter Vorgang, auch nicht durch einen Bedienfehler.
+Bringt die Gegenstelle ein Programm mit HTTP-Schnittstelle mit, etwa ELSTER-Transfer, entfällt der Lieferdienst. Das Fachverfahren legt dort Aufträge an, wartet auf deren Abschluss, holt die Dateien unter ihrem Namen, prüft gegen bereits Verarbeitetes und meldet das Ergebnis je Datei selbst. Test ist eine eigene Instanz des Dienstes ohne Verbindung zur Gegenstelle.
 
-## Zweites Protokoll: WebDAV
+## WebDAV mit Data Hub
 
-Nicht jedes Gegenüber hat ein eigenes Protokoll. Ein Lohnverfahren im Haus legt seine Datei einfach ab, ein Mensch lädt eine Liste hoch. Für diese Fälle hat microEtrans seit Entwurf 0.2 ein zweites Austauschprotokoll: **WebDAV**. Übergabepunkt ist ein **Data Hub**, ein WebDAV-Server mit einem Spool-Ordner je Kanal, ohne Lieferdienst dazwischen.
+Seit Entwurf 0.2. Übergabepunkt ist ein Data Hub, ein WebDAV-Server mit einem Spool-Ordner je Kanal. Der Unterordner ist das Ergebnis.
 
-Jeder Kanal ist ein Spool-Ordner auf dem Data Hub: Was darin liegt, wartet, und der Unterordner zeigt, was aus einer Datei geworden ist.
+- **Fertig ist, was unter seinem endgültigen Namen liegt.** Hochgeladen wird unter `.{name}.part`, dann umbenannt.
+- **Bestätigen heißt verschieben**: nach `erledigt/` oder `fehler/`, nie überschreiben, daneben `{name}.ergebnis.json` mit Ergebnis, Zeit, Nutzer, Prüfsumme, Meldung.
+- **Senden**: hochladen als `.part`, Größe prüfen, umbenennen. Die Gegenseite holt und verschiebt nach `abgeholt/`.
+- **Test ist eine Adresse**: eigene Testordner, der Nutzer eines Fachverfahrens auf Testdaten hat auf die echten keine Rechte.
+- **Zustand**: steht in den Ordnern und Ergebnisdateien.
 
-- **Nur fertige Dateien.** Wer ablegt, lädt unter einem vorläufigen Namen hoch und benennt erst um, wenn die Datei vollständig ist.
-- **Bestätigen heißt verschieben.** Das Fachverfahren schiebt jede Datei nach `erledigt/` oder `fehler/` und legt eine Ergebnisdatei daneben: Ergebnis, Zeit, Nutzer, Prüfsumme, Meldung.
-- **Senden ohne Überschreiben.** In der Gegenrichtung legt das Fachverfahren dieselbe Datei nie zweimal ab, die andere Seite holt sie und verschiebt sie nach `abgeholt/`.
-- **Test ist eine Adresse.** Ohne Lieferdienst gibt es kein Testflag. Für den Test gibt es eigene Ordner, und der Nutzer eines Fachverfahrens auf Testdaten hat auf die echten keine Rechte.
+## Grenzen
 
-So gelten dieselben Grundsätze wie beim Lieferdienst, und der Zustand steht im Ordner selbst.
-
-## Die Grenzen
-
-microEtrans benennt seine Grenzen ausdrücklich:
-
-- Es regelt die Übergabe, nicht den Inhalt. Welche Formate eine Bank oder die Steuerverwaltung verlangt, bleibt Sache des Lieferdienstes.
-- Wo eine Gegenstelle ein Programm mit eigener Schnittstelle mitbringt, wie ELSTER-Transfer der Steuerverwaltung, braucht es keinen zweiten Dienst davor. Das Fachverfahren spricht diese Schnittstelle direkt an und hält die Grundsätze selbst ein.
+- microEtrans regelt die Übergabe, nicht den Inhalt. Formate bleiben Sache von Gegenstelle und Fachverfahren.
 - Der Testbetrieb schützt vor Bedienfehlern. Vor einem Angreifer mit allen Rechten schützt erst die Verriegelung.
 - microEtrans ist nicht ELSTER-Transfer und kein Angebot der Steuerverwaltung.
 
 ## Stand
 
-microEtrans ist ein Entwurf (0.2) mit einer ersten Umsetzung. Es gibt einen Lieferdienst für Kontodaten und Zahlungen über EBICS und die Seite eines kommunalen Finanzverfahrens. Gelaufen ist der Eingang gegen eine Bank, vom Abruf bis zur Bestätigung, im Testbetrieb. Der Ausgang ist bisher nur im Testbetrieb gelaufen. Das Austauschprotokoll WebDAV ist beschrieben, aber noch nicht umgesetzt. Eine Prüfung durch Dritte und Erfahrung aus dem Echtbetrieb stehen aus.
+Entwurf 0.2. REST mit Lieferdienst ist für EBICS umgesetzt; der Eingang ist gegen eine Bank gelaufen, der Ausgang im Testbetrieb. Gegen eine Testinstanz von ELSTER-Transfer ist die Abholung gelaufen. WebDAV mit Data Hub ist beschrieben, noch nicht umgesetzt. Die Seite des Fachverfahrens ist für ein kommunales Finanzverfahren umgesetzt. Offen sind eine Prüfung durch Dritte und der Echtbetrieb.
 
 Die Spezifikation steht unter der Apache License 2.0.
