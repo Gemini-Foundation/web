@@ -16,7 +16,7 @@ tags:
 
 Die Gemini Foundation stellt **microEtrans** vor: den Dateiaustausch zwischen einem Fachverfahren und seinen Gegenstellen, ob Bank, Steuerverwaltung oder ein Programm im Haus, mit einem Ergebnis für jede Datei. microEtrans ist eine Spezifikation, kein Dienst.
 
-Zweck und Ablauf zeigt das Heft: [microEtrans in acht Seiten](/hefte/microetrans.html).
+Zweck und Ablauf zeigt das Heft: [microEtrans in zwei Seiten](/hefte/microetrans.html).
 
 ## Einordnung: Übergaben im Digitalen
 
@@ -40,7 +40,7 @@ Ein Ordner zwischen zwei Programmen lässt drei Dinge offen:
 - **Gegenstelle**: liefert Dateien oder nimmt sie an. Bank, Steuerverwaltung, ein Programm im Haus.
 - **Kanal**: eine Sorte Dateien in einer Richtung, etwa Kontoauszug, Zahlung, Messbescheid, Lohn.
 - **Anbindung**: der Weg zur Gegenstelle. Es gibt drei, siehe unten.
-- **Ergebnis je Datei**: jede Übergabe endet mit einem festen Wort. Eingang: eingelesen oder fehler. Ausgang: gesendet, geprüft oder abgelehnt; beim Data Hub abgelegt und abgeholt.
+- **Ergebnis je Datei**: jede Übergabe endet mit einem festen Wort. Eingang: eingelesen (fehlerfrei eingelesen) oder fehler (beim Einlesen ist ein Fehler aufgetreten); was das Fachverfahren danach mit den Daten tut, etwa buchen, meldet es nicht zurück. Ausgang: gesendet, geprüft oder abgelehnt. Beim Data Hub zeigt die Stufe das Ergebnis: erledigt oder fehler im Eingang, abgeholt oder fehler im Ausgang.
 - **Prüfsumme**: kennzeichnet eine Datei. Daran erkennen beide Seiten, was schon übergeben ist.
 - **Testbetrieb**: ein Zustand der Anbindung, keine Angabe im Aufruf. Verriegelbar, solange das Fachverfahren auf Testdaten arbeitet.
 - **Zustand**: abfragbar ohne Dateiinhalte. Was wartet, was abgelehnt ist, was noch nicht draußen ist.
@@ -52,7 +52,7 @@ Ein Ordner zwischen zwei Programmen lässt drei Dinge offen:
 |---|---|---|
 | REST mit Lieferdienst | Gegenstelle mit Fachprotokoll. Der Lieferdienst hält Zugangsdaten und Schlüssel und bietet microEtrans an. | Kontoauszüge und Zahlungen über EBICS |
 | Dienst mit eigener Schnittstelle | Die Gegenstelle bringt ein Programm mit HTTP-Schnittstelle mit. Das Fachverfahren spricht es direkt an und hält die Grundsätze selbst ein. | Bescheide über ELSTER-Transfer |
-| WebDAV mit Data Hub | Programme im Haus und Menschen ohne eigenes Protokoll. Je Kanal ein Spool-Ordner, der Unterordner ist das Ergebnis. | Lohndaten |
+| WebDAV mit Data Hub | Programme im Haus und Menschen ohne eigenes Protokoll. Ordner `<peer>/<schnittstelle>/<richtung>/<stufe>`, die Stufe ist der Stand. | Lohndaten |
 
 ## Grundsätze
 
@@ -76,12 +76,13 @@ Bringt die Gegenstelle ein Programm mit HTTP-Schnittstelle mit, etwa ELSTER-Tran
 
 ## WebDAV mit Data Hub
 
-Seit Entwurf 0.2. Übergabepunkt ist ein Data Hub, ein WebDAV-Server mit einem Spool-Ordner je Kanal. Der Unterordner ist das Ergebnis.
+Übergabepunkt ist ein Data Hub, ein WebDAV-Server. Jeder Pfad hat dieselbe Form: `<peer>/<schnittstelle>/<richtung>/<stufe>/<eintrag>`, also Gegenstelle, Verfahren oder Datenart bei ihr, Eingang oder Ausgang, und die Stufe, in der der Eintrag gerade liegt. Ein Eintrag wandert durch Verschieben von Stufe zu Stufe; die Stufe ist sein Stand.
 
 - **Fertig ist, was unter seinem endgültigen Namen liegt.** Hochgeladen wird unter `.{name}.part`, dann umbenannt.
-- **Bestätigen heißt verschieben**: nach `erledigt/` oder `fehler/`, nie überschreiben, daneben `{name}.ergebnis.json` mit Ergebnis, Zeit, Nutzer, Prüfsumme, Meldung.
-- **Senden**: hochladen als `.part`, Größe prüfen, umbenennen. Die Gegenseite holt und verschiebt nach `abgeholt/`.
-- **Test ist eine Adresse**: eigene Testordner, der Nutzer eines Fachverfahrens auf Testdaten hat auf die echten keine Rechte.
+- **Empfangen**, Stufen `neu`, `erledigt`, `fehler`: Das Fachverfahren holt aus `neu/` und bestätigt durch Verschieben, nach `erledigt/`, wenn es den Eintrag fehlerfrei eingelesen hat, sonst nach `fehler/`. Es überschreibt nie und legt daneben `{name}.ergebnis.json` mit Ergebnis, Zeit, Nutzer, Prüfsumme und Meldung.
+- **Senden**, Stufen `neu`, `abgeholt`, `fehler`: hochladen als `.part`, Größe prüfen, umbenennen. Die Gegenseite holt und verschiebt nach `abgeholt/` oder, wenn sie den Eintrag nicht annehmen kann, nach `fehler/`.
+- **Auftragsordner**: Dateien, die nur zusammen einen Sinn ergeben, wandern als ein Eintrag; das Ergebnis gilt für den ganzen Auftrag.
+- **Test ist eine Adresse**: eine eigene Schnittstelle `<schnittstelle>-test`, der Nutzer eines Fachverfahrens auf Testdaten hat auf die echten Ordner keine Rechte.
 - **Zustand**: steht in den Ordnern und Ergebnisdateien.
 
 ## Grenzen
